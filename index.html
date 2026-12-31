@@ -148,7 +148,7 @@ section h2{font-size:clamp(26px,5vw,34px);text-align:center;margin-bottom:8px}
   </div>
  </div></section>
 </main>
-<audio id="song" src="testSong.mp3" preload="auto" loop></audio>
+<audio id="song" src="testSong.mp3" preload="auto"></audio>
 <button id="snd" hidden aria-label="Mute music">🔊</button>
 <script>
 {
@@ -162,7 +162,9 @@ pk.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 const env=document.getElementById("env");
 const snd=document.getElementById("snd");
 const song=document.getElementById("song");let started=false;
-function startMusic(){song.volume=.8;song.play().then(()=>{started=true;snd.hidden=false}).catch(()=>{})}
+const START=60; // song starts from this second
+song.addEventListener("ended",()=>{song.currentTime=START;song.play().catch(()=>{})});
+function startMusic(){song.volume=.8;song.currentTime=START;song.play().then(()=>{started=true;snd.hidden=false}).catch(()=>{})}
 snd.addEventListener("click",()=>{song.muted=!song.muted;snd.textContent=song.muted?"🔇":"🔊";snd.setAttribute("aria-label",song.muted?"Unmute music":"Mute music")});
 document.addEventListener("visibilitychange",()=>{if(!started)return;document.hidden?song.pause():song.play().catch(()=>{})});
 document.getElementById("openEnv").addEventListener("click",()=>{startMusic();env.classList.add("open");setTimeout(()=>env.classList.add("gone"),1300);setTimeout(()=>env.remove(),2100)});
