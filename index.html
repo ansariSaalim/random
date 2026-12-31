@@ -162,7 +162,7 @@ pk.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 const env=document.getElementById("env");
 const snd=document.getElementById("snd");
 const song=document.getElementById("song");let started=false;
-const START=64; // song starts from this second
+const START=60; // song starts from this second
 song.addEventListener("ended",()=>{song.currentTime=START;song.play().catch(()=>{})});
 function startMusic(){song.volume=.8;song.currentTime=START;song.play().then(()=>{started=true;snd.hidden=false}).catch(()=>{})}
 snd.addEventListener("click",()=>{song.muted=!song.muted;snd.textContent=song.muted?"🔇":"🔊";snd.setAttribute("aria-label",song.muted?"Unmute music":"Mute music")});
