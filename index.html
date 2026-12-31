@@ -11,6 +11,7 @@
 :root{color-scheme:light;--bg:#fff6f1;--ink:#3b2a3f;--soft:#7a6680;--card:#fff;--peach:#ff9f8a;--lav:#b9a6ff;--mint:#7fd6b8}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
+html.lock,html.lock body{overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;margin:0;line-height:1.15}
 .wrap{max-width:720px;margin:0 auto;padding:0 20px}
@@ -152,6 +153,13 @@ section h2{font-size:clamp(26px,5vw,34px);text-align:center;margin-bottom:8px}
 <button id="snd" hidden aria-label="Mute music">🔊</button>
 <script>
 {
+// always open on the first page, never at an old scroll position or #deal
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+const toTop=()=>window.scrollTo({top:0,left:0,behavior:"instant"});
+toTop();window.addEventListener("load",()=>{if(document.documentElement.classList.contains("lock"))toTop()});
+document.documentElement.classList.add("lock");
+document.querySelector(".down").addEventListener("click",e=>{e.preventDefault();document.getElementById("deal").scrollIntoView()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 document.querySelectorAll(".tile").forEach(t=>t.addEventListener("click",()=>t.classList.toggle("on")));
@@ -167,7 +175,7 @@ song.addEventListener("ended",()=>{song.currentTime=START;song.play().catch(()=>
 function startMusic(){song.volume=.8;song.currentTime=START;song.play().then(()=>{started=true;snd.hidden=false}).catch(()=>{})}
 snd.addEventListener("click",()=>{song.muted=!song.muted;snd.textContent=song.muted?"🔇":"🔊";snd.setAttribute("aria-label",song.muted?"Unmute music":"Mute music")});
 document.addEventListener("visibilitychange",()=>{if(!started)return;document.hidden?song.pause():song.play().catch(()=>{})});
-document.getElementById("openEnv").addEventListener("click",()=>{startMusic();env.classList.add("open");setTimeout(()=>env.classList.add("gone"),1300);setTimeout(()=>env.remove(),2100)});
+document.getElementById("openEnv").addEventListener("click",()=>{toTop();document.documentElement.classList.remove("lock");startMusic();env.classList.add("open");setTimeout(()=>env.classList.add("gone"),1300);setTimeout(()=>env.remove(),2100)});
 const burst=(x,y)=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<10;i++){const h=document.createElement("span");h.className="burst";h.textContent=["💗","✨","💜","🌷"][i%4];h.style.left=x+"px";h.style.top=y+"px";const a=Math.random()*Math.PI*2,r=60+Math.random()*60;h.style.setProperty("--x",Math.cos(a)*r+"px");h.style.setProperty("--y",Math.sin(a)*r+"px");document.body.appendChild(h);setTimeout(()=>h.remove(),950)}};
 const box=document.getElementById("hearts"),icons=["💗","🌷","✨","💜"];
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
